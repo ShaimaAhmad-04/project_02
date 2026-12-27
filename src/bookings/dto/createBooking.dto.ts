@@ -9,6 +9,9 @@ export class createBookingDto {
     @MaxLength(50)
     customer_name: string;
 
+    @IsNumber()
+    user_id:number
+
     @IsNotEmpty()
     @IsString()
     @MaxLength(100)

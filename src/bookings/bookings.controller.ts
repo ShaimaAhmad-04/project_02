@@ -1,8 +1,12 @@
-import { Body, Controller, Delete, Get, Inject, Param, Patch, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Req } from "@nestjs/common";
 import { createBookingDto } from "./dto/createBooking.dto.js";
 import { ParseIntPipe } from "../customPipes/ParseInt.Pipe.js";
 import { BookingsService } from "./bookings.service.js";
 import { updateBookingDto } from "./dto/updateBooking.dto.js";
+import type { Request } from "express";
+
+type AuthRequest = Request & { user: { id: number; email: string } };
+
 
 @Controller('/booking')
 export class BookingsController {
@@ -16,8 +20,13 @@ export class BookingsController {
         else return this.bookingService.findById(id)
     }
     @Post('/create')
-    create(@Body() bookingDto: createBookingDto) {
-        return this.bookingService.createBooking(bookingDto);
+    create(
+        @Req() req: AuthRequest,
+        @Body() bookingDto: createBookingDto
+    ) {
+        const userId = req.user.id;
+
+        return this.bookingService.createBooking(bookingDto, userId);
     }
 
     @Patch('/:id')

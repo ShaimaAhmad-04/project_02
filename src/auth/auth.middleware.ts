@@ -3,20 +3,28 @@ import { JwtModule, JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthMiddleware implements NestMiddleware {
-  constructor(private readonly jwtService: JwtService) { }
+  constructor(private readonly jwtService: JwtService,
+
+  ) { }
 
   async use(req: any, res: any, next: () => void) {
-    const auth = req.headers.authorization
-    if (!auth || !auth.startsWith('Bearer '))
-      throw new UnauthorizedException("Unauthorized access")
+    try {
+      const auth = req.headers.authorization
+      if (!auth || !auth.startsWith('Bearer '))
+        throw new UnauthorizedException("Unauthorized access")
 
 
-    const token = auth.split(' ')[1]
+      const token = auth.split(' ')[1]
 
-    const verify = await this.jwtService.verifyAsync(token)
-    req.user = verify
+      const verify = await this.jwtService.verifyAsync(token)
 
-    next();
+      req.user = verify
+
+      next();
+    }
+    catch (err) {
+      throw new UnauthorizedException("Invalid or expired access token")
+    }
   }
 
 
